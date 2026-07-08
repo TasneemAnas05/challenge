@@ -59,14 +59,26 @@ Telution/
 
 ## Running the Project
 
-### Backend
+### Docker
+
+```bash
+docker compose up --build
+# Frontend: http://localhost:4200
+# Backend:  http://localhost:8000
+```
+
+The backend container seeds the SQLite database on first boot (2 sample clients matching `sample.csv`) and persists it in a named volume (`backend_var`) across restarts. To reset the database, run `docker compose down -v`.
+
+### Backend (manual)
+
 ```bash
 # Inside WSL, from the backend directory:
 cd /mnt/c/Users/Tasne/Desktop/Projects/Telution/backend
 php -S localhost:8000 -t public
 ```
 
-### Frontend
+### Frontend (manual)
+
 ```bash
 # From the frontend directory (Windows terminal):
 cd frontend
