@@ -47,13 +47,10 @@ class Invoice
     private ?\DateTimeImmutable $dueDate = null;
 
     #[ORM\ManyToOne(inversedBy: 'invoices')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'CASCADE')]
     #[Groups(['invoice:read'])]
     private ?Client $client = null;
 
-    /**
-     * @var Collection<int, InvoiceItem>
-     */
     #[ORM\OneToMany(targetEntity: InvoiceItem::class, mappedBy: 'invoice', orphanRemoval: true)]
     #[Groups(['invoice:read'])]
     private Collection $invoiceItems;
@@ -164,9 +161,6 @@ class Invoice
         return $this;
     }
 
-    /**
-     * @return Collection<int, InvoiceItem>
-     */
     public function getInvoiceItems(): Collection
     {
         return $this->invoiceItems;
