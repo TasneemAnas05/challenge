@@ -31,13 +31,10 @@ class Client
     private ?string $company = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
-    #[Groups(['client:read', 'client:write'])]
+    #[Groups(['client:read'])]
     private ?string $address = null;
 
-    /**
-     * @var Collection<int, Invoice>
-     */
-    #[ORM\OneToMany(targetEntity: Invoice::class, mappedBy: 'client')]
+    #[ORM\OneToMany(targetEntity: Invoice::class, mappedBy: 'client', cascade: ['remove'], orphanRemoval: true)]
     private Collection $invoices;
 
     public function __construct()
@@ -91,16 +88,13 @@ class Client
         return $this->address;
     }
 
-    public function setAddress(?string $address): self
+    public function setAddress(?string $address): static
     {
         $this->address = $address;
 
         return $this;
     }
 
-    /**
-     * @return Collection<int, Invoice>
-     */
     public function getInvoices(): Collection
     {
         return $this->invoices;

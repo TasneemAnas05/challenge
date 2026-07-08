@@ -1,220 +1,222 @@
-# Corporate Invoice Management System
+# InvoiceManager
 
-A high-performance, full-stack dashboard for managing corporate relationships and billing cycles. Built with a focus on **Type Safety**, **Separation of Concerns**, and **Reactive State Management**.
-
----
-
-## Quick Start
-
-### Prerequisites
-
-- **PHP 8.2+** & **Composer**
-- **Node.js 20+** & **Angular CLI**
-- **SQLite**
-
-### Backend Setup (Symfony 7)
-
-```bash
-cd backend
-composer install
-
-# Initialize the SQLite database
-php bin/console doctrine:database:create
-php bin/console doctrine:schema:update --force
-
-# Clear metadata cache to sync Entity changes
-php bin/console cache:clear
-
-# Start the development server
-symfony server:start --port=8000
-```
-
-### Frontend Setup (Angular 19+)
-
-```bash
-cd frontend
-npm install
-ng serve --port=4200
-```
-
-**Access the dashboard at:** http://localhost:4200
+A full-stack invoice management system built with **Symfony 7** (backend REST API) and **Angular 21** (frontend SPA).
 
 ---
 
-## 🏗️ Software Architecture
+## Tech Stack
 
-This project adheres to professional engineering standards to ensure the codebase remains maintainable as the system scales.
-
-### 1. Separation of Concerns (SoC)
-
-We follow a strict **Interface → Service → Component** hierarchy:
-
-- **Interfaces**: Define immutable data contracts, ensuring the Frontend and Backend are always in sync.
-- **Services**: Encapsulate all business logic and API communication. Components never interact with the `HttpClient` directly.
-- **Components**: Purely presentational layers that subscribe to data streams.
-
-### 2. Reactive State Management
-
-Instead of manual variable updates, the system utilizes **RxJS BehaviorSubjects** within Services:
-
-- **Single Source of Truth**: The `ClientService` and `InvoiceService` maintain the "live" state of the application.
-- **Zero-Refresh UX**: Using the `tap` operator, the UI updates instantly when a new record is created without requiring a page reload.
-
-### 3. Encapsulation & Security
-
-- **Private Subjects**: Data streams are private to the service, exposed only as read-only Observables.
-- **Symfony Serialization Groups**: We use `#[Groups]` attributes (e.g., `client:read`, `client:write`) to prevent "leaky" APIs and control exactly which fields are exposed.
+| Layer     | Technology                          |
+|-----------|-------------------------------------|
+| Backend   | PHP 8.2 · Symfony 7 · Doctrine ORM  |
+| Database  | SQLite                              |
+| Frontend  | Angular 21 · Tailwind CSS           |
+| Dev Server| PHP built-in server · Angular CLI   |
 
 ---
 
-##  System Modules
-
-### Clients Module
-
-- **Persistence**: Full CRUD support including name, email, company, and address.
-- **Real-time Filtering**: Reactive search bar that filters the table locally from the data stream.
-
-### Invoices Module
-
-- **Relational Logic**: Invoices are linked to corporate clients via foreign keys.
-- **Dynamic UI**: Includes a "Generate Invoice" form with auto-calculating summaries and status badges (Draft, Sent, Paid).
-
----
-
-##  Tech Stack
-
-| Layer    | Technology                                          |
-|----------|-----------------------------------------------------|
-| Frontend | Angular (Standalone Components, RxJS, Tailwind CSS, Lucide Icons) |
-| Backend  | Symfony 7 (Doctrine ORM, API Platform patterns)    |
-| Database | SQLite (`var/data.db`)                              |
-| Environment | WSL / Docker Ready                                |
-
----
-
-##  Database Schema (SQLite)
-
-### Client Entity
-
-| Field   | Type      | Constraint                 |
-|---------|-----------|----------------------------|
-| id      | INTEGER   | Primary Key (AI)           |
-| name    | VARCHAR   | Not Null                   |
-| email   | VARCHAR   | Unique, Not Null           |
-| address | TEXT      | Nullable                   |
-
-### Invoice Entity
-
-| Field     | Type      | Constraint                 |
-|-----------|-----------|----------------------------|
-| id        | INTEGER   | Primary Key (AI)           |
-| client_id | INTEGER   | Foreign Key → Client       |
-| amount    | NUMERIC   | Total Value                |
-| status    | VARCHAR   | Default: 'Draft'           |
-
----
-
-##  Key Features
-
-**Type-Safe Full Stack** — Interfaces ensure consistency between frontend and backend
-
-**Reactive Updates** — Real-time UI changes powered by RxJS
-
-**RESTful API** — Symfony API Platform with structured endpoints
-
-**Relational Data** — Proper foreign key relationships for client-invoice links
-
-**Responsive Design** — Tailwind CSS for modern, mobile-friendly interfaces
-
-**Zero Boilerplate** — Angular Standalone Components reduce configuration
-
----
-
-##  API Endpoints
-
-The backend exposes RESTful endpoints for managing clients and invoices:
+## Project Structure
 
 ```
-GET    /api/clients         — Fetch all clients
-POST   /api/clients         — Create a new client
-GET    /api/clients/{id}    — Fetch a specific client
-PATCH  /api/clients/{id}    — Update a client
-DELETE /api/clients/{id}    — Delete a client
-
-GET    /api/invoices        — Fetch all invoices
-POST   /api/invoices        — Create a new invoice
-GET    /api/invoices/{id}   — Fetch a specific invoice
-PATCH  /api/invoices/{id}   — Update an invoice
-DELETE /api/invoices/{id}   — Delete an invoice
-```
-
----
-
-##  Project Structure
-
-```
-
+Telution/
 ├── backend/
 │   ├── src/
-│   │   ├── Entity/          — Doctrine ORM Entities
-│   │   ├── Repository/      — Data access layer
-│   │   ├── Controller/      — API endpoints
-│   │   ├── Service/         — Business logic
-│   │   └── Serializer/      — Custom serialization
-│   ├── config/
-│   ├── var/
-│   │   └── data.db          — SQLite database
-│   └── composer.json
-├── frontend/
-│   ├── src/
-│   │   ├── app/
-│   │   │   ├── models/      — TypeScript interfaces
-│   │   │   ├── services/    — RxJS-based services
-│   │   │   ├── components/  — Angular components
-│   │   │   
-│   │   └── main.ts
-│   ├── angular.json
-│   └── package.json
-└── README.md
+│   │   ├── Controller/Api/
+│   │   │   ├── ClientController.php        # CRUD for clients
+│   │   │   ├── ClientImportController.php  # CSV bulk import for clients
+│   │   │   ├── InvoiceController.php       # CRUD + bulk import for invoices
+│   │   │   └── DashboardController.php     # Summary statistics
+│   │   ├── Entity/
+│   │   │   ├── Client.php
+│   │   │   ├── Invoice.php
+│   │   │   └── InvoiceItem.php
+│   │   └── Repository/
+│   │       ├── ClientRepository.php
+│   │       ├── InvoiceRepository.php
+│   │       └── InvoiceItemRepository.php
+│   └── var/
+│       └── data_dev.db                     # SQLite database
+│
+└── frontend/
+    └── src/app/
+        ├── components/
+        │   ├── sidebar/                    # Navigation sidebar
+        │   ├── client-table/               # Clients list + search + delete
+        │   ├── client-form/                # Add new client form
+        │   ├── invoice-list/               # Invoices list + detail modal
+        │   ├── invoice-form/               # Create invoice form
+        │   └── bulk-import/                # CSV/XLSX invoice bulk import
+        ├── services/
+        │   ├── client.service.ts
+        │   └── invoice.service.ts
+        └── models/
+            ├── client.interface.ts
+            ├── invoice.interface.ts
+            └── invoice-item.interface.ts
 ```
 
 ---
 
-##  Development Workflow
+## Running the Project
 
-### Adding a New Feature
-
-1. **Backend**: Create Entity → Repository → Controller
-2. **Frontend**: Define Interface → Build Service (with BehaviorSubject) → Create Component
-3. **Test**: Verify API endpoints with REST client (Postman, Insomnia)
-4. **UI**: Wire service to component with async pipe
-
-### Example: Adding a "Company" field to Clients
-
-**Backend:**
-```php
-#[ORM\Column(length: 255)]
-private string $company;
+### Backend
+```bash
+# Inside WSL, from the backend directory:
+cd /mnt/c/Users/Tasne/Desktop/Projects/Telution/backend
+php -S localhost:8000 -t public
 ```
 
-**Frontend:**
-```typescript
-export interface Client {
-  id: number;
-  name: string;
-  email: string;
-  company: string;
+### Frontend
+```bash
+# From the frontend directory (Windows terminal):
+cd frontend
+npm install
+npm start
+# Opens at http://localhost:4200
+```
+
+---
+
+## Components
+
+### `ClientTableComponent`
+- Displays all clients in a searchable table
+- Search filters by **name** or **company**
+- Delete button opens a centered confirmation modal before removing the client
+- Deleting a client also deletes all their invoices (cascade)
+
+### `ClientFormComponent`
+- Form to add a new client (name, email, company, address)
+- Inline validation with red borders and error messages on required fields
+- No `alert()` — errors displayed inline beneath each field
+
+### `InvoiceListComponent`
+- Lists all invoices with invoice number, client, amount, status, and due date
+- Click any row (or the View button) to open a detail modal showing line items, VAT breakdown, and totals
+- Delete button opens a confirmation modal
+- ESC key closes the detail modal
+
+### `InvoiceFormComponent`
+- Two-column layout: form on the left, live summary panel on the right
+- Client dropdown populated from the database
+- Dynamic line items: add/remove rows (at least one item required)
+- Per-item: description, quantity, unit price, VAT %
+- Live calculation of net total, VAT, and gross total
+- Confirmation modal before submitting
+
+### `BulkImportComponent`
+- Upload a `.csv` or `.xlsx` file to import multiple invoices at once
+- Two-phase import (validate all rows first, then persist)
+- Shows a result card: green on success, red on rollback with per-row error details
+
+### `SidebarComponent`
+- Navigation links: Clients · Invoices · Bulk Import
+
+---
+
+## API Endpoints
+
+### Clients — `/api/clients`
+
+| Method | Path                    | Description                        |
+|--------|-------------------------|------------------------------------|
+| GET    | `/api/clients`          | List all clients                   |
+| POST   | `/api/clients`          | Create a new client                |
+| DELETE | `/api/clients/{id}`     | Delete a client (cascades invoices)|
+| POST   | `/api/clients/import`   | Bulk import clients from CSV       |
+
+**POST `/api/clients` body:**
+```json
+{
+  "name": "Alice Johnson",
+  "email": "alice@example.com",
+  "company": "Acme Ltd",
+  "address": "123 Main St"
 }
 ```
 
 ---
 
+### Invoices — `/api/invoices`
 
-## Documentation
+| Method | Path                    | Description                              |
+|--------|-------------------------|------------------------------------------|
+| GET    | `/api/invoices`         | List all invoices with items             |
+| POST   | `/api/invoices`         | Create a new invoice with line items     |
+| DELETE | `/api/invoices/{id}`    | Delete an invoice                        |
+| POST   | `/api/invoices/import`  | Bulk import invoices from CSV/XLSX       |
 
-- [Symfony Documentation](https://symfony.com/doc/current/index.html)
-- [Angular Documentation](https://angular.io/docs)
-- [RxJS Guide](https://rxjs.dev/)
-- [Tailwind CSS](https://tailwindcss.com/)
+**POST `/api/invoices` body:**
+```json
+{
+  "invoiceNumber": "INV-001",
+  "invoiceDate": "2026-05-20",
+  "dueDate": "2026-06-20",
+  "status": "Draft",
+  "clientId": 2,
+  "items": [
+    { "description": "Web Development", "quantity": 10, "unitPrice": 150, "vatRate": 10 }
+  ]
+}
+```
 
+**GET `/api/invoices` response shape:**
+```json
+[
+  {
+    "id": 1,
+    "invoiceNumber": "INV-001",
+    "invoiceDate": "2026-05-20",
+    "dueDate": "2026-06-20",
+    "status": "Draft",
+    "totalAmountNet": "1500.00",
+    "totalAmountVat": "150.00",
+    "totalAmountGross": "1650.00",
+    "client": { "id": 2, "name": "Alice Johnson" },
+    "items": [
+      {
+        "id": 1,
+        "description": "Web Development",
+        "quantity": "10",
+        "unitPrice": "150",
+        "vatRate": "10",
+        "totalLineNet": "1500"
+      }
+    ]
+  }
+]
+```
 
+---
+
+### Dashboard — `/api/dashboard`
+
+| Method | Path                      | Description                        |
+|--------|---------------------------|------------------------------------|
+| GET    | `/api/dashboard/summary`  | Returns invoice count and total outstanding |
+
+---
+
+## Design Decisions
+
+### Orphan Invoices
+When an invoice is imported or created referencing a client that later gets deleted, the invoice remains in the database with `"client": null`. The API handles this gracefully — accessing a missing client through Doctrine's proxy raises `EntityNotFoundException`, which is caught and returns `null` instead of crashing the endpoint. The frontend displays such invoices without a client name. To prevent new orphans going forward, deleting a client now cascades and removes all their invoices automatically.
+
+### Invoices Without Items
+The bulk import validator rejects any row where `items` is missing or empty — an invoice must have at least one line item to be accepted. The invoice creation form enforces the same rule in the UI: the remove button is disabled when only one item row remains. On the backend, an invoice with no items would have `totalAmountNet = 0`, `totalAmountVat = 0`, and `totalAmountGross = 0`, so the validation gate keeps the data meaningful.
+
+### Bulk Import with Transactional Rollback
+Invoice bulk import uses a strict **two-phase approach**:
+
+**Phase 1 — Validate all rows** before touching the database. Every row is checked for:
+- Client ID exists in the database
+- `invoiceNumber` is present
+- `items` is a valid non-empty JSON array
+- Each item has a description, quantity > 0, and unit price ≥ 0
+- `invoiceDate` and `dueDate` are parseable dates
+
+If **any** row fails validation, the entire import is rejected immediately and a list of per-row errors is returned. Nothing is written to the database.
+
+**Phase 2 — Persist inside a transaction** only if all rows passed. If a database error occurs during persistence, the transaction is rolled back and no partial data is committed.
+
+This all-or-nothing guarantee means the database is never left in a partially imported state.

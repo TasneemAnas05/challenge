@@ -1,4 +1,3 @@
-import { Client } from './client.interface';
 import { InvoiceItem } from './invoice-item.interface';
 
 export interface Invoice {
@@ -8,9 +7,18 @@ export interface Invoice {
   totalAmountNet: string | number;
   totalAmountVat: string | number;
   totalAmountGross: string | number;
-  invoiceDate: string | Date;
-  dueDate: string | Date;
-  client?: Client;
-  clientId?: number;
+  invoiceDate: string;
+  dueDate: string;
+  client?: {
+    id: number;
+    name: string;
+  };
   items?: InvoiceItem[];
+}
+
+export interface ImportResult {
+  created: number;
+  failed: { row: number; reason: string }[];
+  message: string;
+  rolledBack: boolean;
 }

@@ -13,6 +13,8 @@ import { Router, RouterLink } from '@angular/router';
 })
 export class ClientFormComponent {
   clientForm: FormGroup;
+  submitError: string | null = null;
+  isSubmitting = false;
 
   constructor(
     private fb: FormBuilder,
@@ -20,28 +22,31 @@ export class ClientFormComponent {
     private router: Router
   ) {
     this.clientForm = this.fb.group({
-      name: ['', [Validators.required, Validators.minLength(3)]],
-      company: [''], 
-      email: ['', [Validators.required, Validators.email]]
+      name:    ['', [Validators.required, Validators.minLength(3)]],
+      company: [''],
+      email:   ['', [Validators.required, Validators.email]],
+      address: ['']
     });
   }
 
-  onSubmit() {
-    if (this.clientForm.valid) {
-      this.clientService.createClient(this.clientForm.value).subscribe({
-        next: (result) => {
-          console.log('Client successfully created!',result);
-          this.router.navigate(['/clients']); 
-        },
-        error: (err) => {
-          console.error('Submission failed', err);
-          alert('Failed to save client to server. Please check the console for details.');
-        }
-      });
-    } else {
-      console.warn('Form is invalid!', this.clientForm.errors);
-      this.clientForm.markAllAsTouched(); 
-      alert('Please fill out all required fields correctly.');
+  get name()  { return this.clientForm.get('name')!; }
+  get email() { return this.clientForm.get('email')!; }
+
+  onSubmit(): void {
+    if (this.clientForm.invalid) {
+      this.clientForm.markAllAsTouched();
+      return;
     }
+
+    this.isSubmitting = true;
+    this.submitError = null;
+
+    this.clientService.createClient(this.clientForm.value).subscribe({
+      next: () => this.router.navigate(['/clients']),
+      error: (err) => {
+        this.isSubmitting = false;
+        this.submitError = err.error?.error || 'Failed to save client. Please try again.';
+      }
+    });
   }
 }

@@ -8,7 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
 #[Route('/api/clients')]
 class ClientController extends AbstractController
@@ -45,5 +45,19 @@ class ClientController extends AbstractController
         $em->flush();
 
         return $this->json($client, 201, [], ['groups' => 'client:read']);
+    }
+
+    #[Route('/{id}', name: 'api_clients_delete', methods: ['DELETE'])]
+    public function delete(int $id, ClientRepository $clientRepository, EntityManagerInterface $em): JsonResponse
+    {
+        $client = $clientRepository->find($id);
+        if (!$client) {
+            return $this->json(['error' => 'Client not found'], 404);
+        }
+
+        $em->remove($client);
+        $em->flush();
+
+        return $this->json(null, 204);
     }
 }

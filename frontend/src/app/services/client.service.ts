@@ -15,11 +15,8 @@ export class ClientService {
   constructor(private http: HttpClient) {}
 
   loadClients(): void {
-    this.http.get<any>(this.apiUrl).subscribe({
-      next: (data) => {
-        const clientsArray = Array.isArray(data) ? data : (data['hydra:member'] || []);
-        this.clientsSource.next(clientsArray.reverse());
-      },
+    this.http.get<Client[]>(this.apiUrl).subscribe({
+      next: (data) => this.clientsSource.next(data),
       error: (err) => console.error('Failed to load clients', err)
     });
   }
@@ -27,26 +24,15 @@ export class ClientService {
   createClient(clientData: Partial<Client>): Observable<Client> {
     return this.http.post<Client>(this.apiUrl, clientData).pipe(
       tap((newClient) => {
-        const current = this.clientsSource.value;
-        this.clientsSource.next([newClient, ...current]);
+        this.clientsSource.next([newClient, ...this.clientsSource.value]);
       })
     );
   }
 
-  bulkCreateClients(clients: Partial<Client>[]): Observable<{ importedCount: number, importedClients: Client[] }> {
-    return this.http.post<{ importedCount: number, importedClients: Client[] }>(`${this.apiUrl}/bulk`, { clients }).pipe(
-      tap((response) => {
-        const current = this.clientsSource.value;
-        this.clientsSource.next([...response.importedClients.reverse(), ...current]);
-      })
-    );
-  }
-
-  deleteClient(id: number): Observable<any> {
-    return this.http.delete(`${this.apiUrl}/${id}`).pipe(
+  deleteClient(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`).pipe(
       tap(() => {
-        const current = this.clientsSource.value;
-        this.clientsSource.next(current.filter(client => client.id !== id));
+        this.clientsSource.next(this.clientsSource.value.filter(c => c.id !== id));
       })
     );
   }

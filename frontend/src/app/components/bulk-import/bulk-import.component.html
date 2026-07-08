@@ -1,132 +1,118 @@
-<div class="max-w-4xl mx-auto py-12">
-  <div class="text-center mb-10">
-    <h2 class="text-3xl font-bold text-gray-900">Bulk Import</h2>
-    <p class="text-gray-500">Upload multiple client records or invoice batches in CSV format.</p>
+<div class="max-w-3xl mx-auto py-12 px-4">
+
+  <div class="mb-10">
+    <h2 class="text-3xl font-bold text-gray-900">Import Invoices</h2>
+    <p class="text-gray-500 mt-1">Upload a CSV or Excel file to create invoices in bulk.</p>
   </div>
 
-  <div class="mb-8 flex justify-center">
-    <div class="flex rounded-md shadow-sm">
-      <button type="button"
-              (click)="setImportType('clients')"
-              [ngClass]="{'bg-green-500 text-white': importType === 'clients', 'bg-white text-gray-700 hover:bg-gray-50': importType !== 'clients'}"
-              class="relative inline-flex items-center px-4 py-2 rounded-l-md border border-gray-300 text-sm font-medium focus:z-10 focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500">
-        Clients
-      </button>
-      <button type="button"
-              (click)="setImportType('invoices')"
-              [ngClass]="{'bg-green-500 text-white': importType === 'invoices', 'bg-white text-gray-700 hover:bg-gray-50': importType !== 'invoices'}"
-              class="-ml-px relative inline-flex items-center px-4 py-2 rounded-r-md border border-gray-300 text-sm font-medium focus:z-10 focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500">
-        Invoices
-      </button>
-    </div>
-  </div>
-
-  <div class="bg-white border-2 border-dashed border-gray-200 rounded-3xl p-20 flex flex-col items-center justify-center transition-all"
+  <div class="bg-white border-2 border-dashed border-gray-200 rounded-3xl p-16 flex flex-col items-center justify-center transition-all"
        [class.border-green-500]="isDragging"
        [class.bg-green-50]="isDragging"
        (dragover)="isDragging = true; $event.preventDefault()"
        (dragleave)="isDragging = false"
        (drop)="isDragging = false; $event.preventDefault(); onFileSelected($event)">
-    
+
     <div class="w-16 h-16 bg-green-50 text-green-500 rounded-full flex items-center justify-center mb-6">
-      <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
-    </div>
-    
-    <h3 class="text-xl font-semibold text-gray-900 mb-2">Drag and drop file here</h3>
-    <p class="text-gray-400 mb-8">Maximum file size: 50MB</p>
-    
-    <div class="flex items-center gap-4">
-      <input type="file" accept=".csv" #fileInput class="hidden" (change)="onFileSelected($event)">
-      <button (click)="fileInput.click()" class="bg-[#22c55e] text-white px-8 py-3 rounded-xl font-bold hover:bg-green-600 transition">
-        Browse Files
-      </button>
-      <span class="text-gray-400">or</span>
-      <a [href]="getTemplateUrl()" download class="text-green-500 font-semibold underline">Download Template</a>
+      <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+      </svg>
     </div>
 
-    <div *ngIf="selectedFile" class="mt-8 flex flex-col items-center w-full max-w-md">
-      <div class="flex items-center justify-between w-full p-4 bg-gray-50 rounded-xl border border-gray-100 mb-4">
-        <span class="text-gray-700 font-medium flex items-center gap-2">
-          <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-          {{ selectedFile.name }}
-        </span>
-        <button (click)="clearSelection()" class="text-gray-400 hover:text-red-500 transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-        </button>
+    <h3 class="text-xl font-semibold text-gray-900 mb-2">Drag and drop your file here</h3>
+    <p class="text-gray-400 mb-2">Supported formats: <span class="font-medium">.csv, .xlsx, .xls</span></p>
+    <p class="text-gray-400 text-sm mb-8">
+      Required columns: <code class="bg-gray-100 px-1 rounded">invoiceNumber, invoiceDate, dueDate, clientId, status, items</code>
+    </p>
+
+    <input type="file" accept=".csv,.xlsx,.xls" #fileInput class="hidden" (change)="onFileSelected($event)">
+    <button (click)="fileInput.click()"
+            class="bg-[#22c55e] text-white px-8 py-3 rounded-xl font-bold hover:bg-green-600 transition">
+      Browse Files
+    </button>
+  </div>
+
+  <div *ngIf="selectedFile" class="mt-6 p-4 bg-white rounded-xl border border-gray-100 flex items-center justify-between shadow-sm">
+    <div class="flex items-center gap-3">
+      <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+      </svg>
+      <span class="font-medium text-gray-700">{{ selectedFile.name }}</span>
+      <span class="text-sm text-gray-400">({{ (selectedFile.size / 1024).toFixed(1) }} KB)</span>
+    </div>
+    <button (click)="clearSelection()" class="text-gray-400 hover:text-red-500 transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+    </button>
+  </div>
+
+  <button *ngIf="selectedFile" (click)="onUpload()" [disabled]="isUploading"
+          class="mt-4 w-full bg-[#22c55e] text-white py-3 rounded-xl font-bold hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed transition flex justify-center items-center gap-2">
+    <span *ngIf="isUploading">Importing...</span>
+    <span *ngIf="!isUploading">Confirm Import</span>
+  </button>
+
+  <div *ngIf="errorMessage" class="mt-6 p-4 bg-red-50 border border-red-100 rounded-xl text-red-700 flex items-start gap-3">
+    <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+    </svg>
+    <p class="font-medium text-sm">{{ errorMessage }}</p>
+  </div>
+
+  <div *ngIf="result" #resultSection class="mt-8 space-y-4">
+
+    <div class="p-5 rounded-xl border flex items-center gap-4"
+         [class.bg-green-50]="!result.rolledBack" [class.border-green-100]="!result.rolledBack"
+         [class.bg-red-50]="result.rolledBack"   [class.border-red-200]="result.rolledBack">
+      <div class="text-4xl font-bold"
+           [class.text-green-600]="!result.rolledBack"
+           [class.text-red-500]="result.rolledBack">
+        {{ result.created }}
       </div>
-
-      <button (click)="onUpload()" [disabled]="isUploading"
-              class="w-full bg-[#22c55e] text-white px-6 py-3 rounded-xl font-bold hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed transition flex justify-center items-center gap-2">
-        <span *ngIf="isUploading">Uploading...</span>
-        <span *ngIf="!isUploading">Confirm Upload</span>
-      </button>
+      <div>
+        <p class="font-semibold"
+           [class.text-gray-800]="!result.rolledBack"
+           [class.text-red-700]="result.rolledBack">
+          {{ result.rolledBack ? 'Import rolled back — nothing was saved' : 'Invoice(s) imported successfully' }}
+        </p>
+        <p class="text-sm"
+           [class.text-gray-500]="!result.rolledBack"
+           [class.text-red-500]="result.rolledBack">
+          {{ result.message }}
+        </p>
+      </div>
     </div>
 
-    <div *ngIf="uploadMessage" class="mt-6 w-full max-w-md p-4 rounded-xl flex items-start gap-3"
-         [ngClass]="isError ? 'bg-red-50 text-red-700 border border-red-100' : 'bg-green-50 text-green-700 border border-green-100'">
-      <svg *ngIf="!isError" class="w-5 h-5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-      <svg *ngIf="isError" class="w-5 h-5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-      <p class="font-medium text-sm">{{ uploadMessage }}</p>
-    </div>
-  </div>
-
-  <!-- Imported Invoices List -->
-  <div *ngIf="importType === 'invoices' && importedInvoices.length > 0" class="mt-12">
-    <h3 class="text-2xl font-bold text-gray-900 mb-6">Import Results</h3>
-    <div class="bg-white shadow overflow-hidden sm:rounded-lg">
-      <table class="min-w-full divide-y divide-gray-200">
-        <thead class="bg-gray-50">
+    <div *ngIf="result.failed.length > 0" class="bg-white rounded-xl border border-red-100 overflow-hidden">
+      <div class="px-5 py-3 bg-red-50 border-b border-red-100 flex items-center justify-between">
+        <h4 class="font-semibold text-red-700">{{ result.failed.length }} row(s) with errors</h4>
+        <span class="text-xs text-red-500">Fix these rows and re-upload the file</span>
+      </div>
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-xs text-gray-400 uppercase">
           <tr>
-            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Invoice #</th>
-            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Client</th>
-            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
-            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+            <th class="px-5 py-3 text-left w-20">Row</th>
+            <th class="px-5 py-3 text-left">Error</th>
           </tr>
         </thead>
-        <tbody class="bg-white divide-y divide-gray-200">
-          <tr *ngFor="let invoice of importedInvoices">
-            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ invoice.invoiceNumber }}</td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ getClientName(invoice.clientId) }}</td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ invoice.invoiceDate | date:'longDate' }}</td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ (invoice.subtotal + invoice.taxAmount) | currency }}</td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm">
-              <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full"
-                    [ngClass]="{
-                      'bg-green-100 text-green-800': invoice.status === 'Paid',
-                      'bg-yellow-100 text-yellow-800': invoice.status === 'Draft',
-                      'bg-blue-100 text-blue-800': invoice.status === 'Sent',
-                      'bg-red-100 text-red-800': invoice.status === 'Overdue'
-                    }">
-                {{ invoice.status }}
-              </span>
-            </td>
+        <tbody>
+          <tr *ngFor="let failure of result.failed" class="border-t">
+            <td class="px-5 py-3 font-medium text-gray-700">{{ failure.row }}</td>
+            <td class="px-5 py-3 text-red-600">{{ failure.reason }}</td>
           </tr>
         </tbody>
       </table>
     </div>
+
   </div>
 
-  <!-- Imported Clients List -->
-  <div *ngIf="importType === 'clients' && importedClients.length > 0" class="mt-12">
-    <h3 class="text-2xl font-bold text-gray-900 mb-6">Import Results</h3>
-    <div class="bg-white shadow overflow-hidden sm:rounded-lg">
-      <table class="min-w-full divide-y divide-gray-200">
-        <thead class="bg-gray-50">
-          <tr>
-            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
-            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
-            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</th>
-          </tr>
-        </thead>
-        <tbody class="bg-white divide-y divide-gray-200">
-          <tr *ngFor="let client of importedClients">
-            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ client.name }}</td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ client.email }}</td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ client.phone }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+  <div class="mt-10 p-5 bg-gray-50 rounded-xl border border-gray-100">
+    <h4 class="font-semibold text-gray-700 mb-2">Expected CSV format</h4>
+    <code ngNonBindable class="text-xs text-gray-600 block overflow-x-auto whitespace-pre">invoiceNumber,invoiceDate,dueDate,clientId,status,items
+INV-001,2024-01-15,2024-02-14,1,Draft,"[&#123;""description"":""Service A"",""quantity"":2,""unitPrice"":100,""vatRate"":10&#125;]"</code>
   </div>
+
 </div>

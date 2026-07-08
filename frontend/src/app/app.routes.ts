@@ -11,5 +11,5 @@ export const routes: Routes = [
   { path: 'invoices', component: InvoiceListComponent },
   { path: 'invoices/new', component: InvoiceFormComponent },
   { path: 'import', component: BulkImportComponent },
-  { path: '', redirectTo: 'clients', pathMatch: 'full' }
+  { path: '', redirectTo: 'clients', pathMatch: 'full' },
 ];
